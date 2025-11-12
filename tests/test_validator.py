@@ -50,3 +50,16 @@ class TestInputValidator:
         result = validator.validate_input(mixed_case)
         assert result['is_valid'] is False
         assert "регистр" in result['error_message'].lower()
+
+    @pytest.mark.parametrize("invalid_combo", [
+        "IVV",  # После IV не может быть V
+        "IXX",  # После IX не может быть X
+        "XLL",  # После XL не может быть L
+        "XCC",  # После XC не может быть C
+        "CDD",  # После CD не может быть D
+        "CMM",  # После CM не может быть M
+    ])
+    def test_invalid_subtraction_combinations(self, validator, invalid_combo):
+        """Тест невалидных комбинаций с вычитанием."""
+        result = validator.validate_input(invalid_combo)
+        assert result['is_valid'] is False

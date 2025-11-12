@@ -142,7 +142,8 @@ class InputValidator:
                 # Если текущий символ меньше следующего - это вычитание
                 if (
                     self._get_roman_value(
-                        current_char) < self._get_roman_value(next_char)):
+                        current_char
+                        ) < self._get_roman_value(next_char)):
 
                     # Проверяем допустимость комбинации
                     if (current_char not in self.allowed_subtractions or
@@ -151,13 +152,22 @@ class InputValidator:
                         return f"Недопустимая комбинация: {current_char}{
                             next_char}"
 
-                    if i > 0:  # Если есть символ перед текущим
+                    # Проверка что перед вычитанием только один символ
+                    if i > 0:
                         prev_prev_char = roman[i - 1]
-                        if (self._get_roman_value(prev_prev_char) <=
-                            self._get_roman_value(
+                        if (self._get_roman_value(
+                            prev_prev_char
+                            ) <= self._get_roman_value(
                                 current_char)):
                             return f"Некорректная запись: '{roman[i-1]}{
                                 current_char}{next_char}'"
+
+                    # Проверка что после вычитания не идет тот же символ
+                    if i < len(roman) - 2:  # Если есть символ после next_char
+                        next_next_char = roman[i + 2]
+                        if next_next_char == next_char:
+                            return f"Некорректная запись: '{current_char}{
+                                next_char}{next_next_char}'"
 
             prev_char = current_char
 
