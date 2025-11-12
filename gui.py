@@ -81,7 +81,6 @@ class GUIApplication:
                               lambda event: self.on_convert_click())
 
     def on_convert_click(self):
-        """Обработчик нажатия кнопки 'Преобразовать'."""
         try:
             input_text = self.input_entry.get().strip()
 
@@ -89,35 +88,34 @@ class GUIApplication:
                 self.show_error("Введите число для преобразования")
                 return
 
-            # Валидация входных данных
-            validation_result = self.validator.validate_input(input_text)
+            # Используем auto_convert
+            conversion_result = self.converter.auto_convert(input_text)
 
-            if not validation_result['is_valid']:
-                self.show_error(validation_result['error_message'])
+            if conversion_result['type'] == 'error':
+                self.show_error(f"Ошибка преобразования: {
+                    conversion_result['result']}")
                 return
 
-            # Преобразование
-            if validation_result['number_type'] == 'decimal':
-                result = self.converter.roman_to_decimal(validation_result[
-                    'normalized_input'])
-                conversion_type = 'dec→rom'
-                display_text = f"{input_text} → {result}"
-            else:
-                result = self.converter.roman_to_decimal(input_text.upper())
-                conversion_type = 'rom→dec'
-                display_text = f"{input_text.upper()} → {result}"
+            # Успешное преобразование
+            if conversion_result['type'] == 'decimal':
+                display_text = f"{input_text} → {conversion_result['result']}"
+                conv_type = 'dec→rom'
+            else:  # roman
+                display_text = f"{input_text} → {conversion_result['result']}"
+                conv_type = 'rom→dec'
 
             # Вывод результата
             self.display_result(display_text)
 
             # Сохранение в историю
-            self.history.add_entry(input_text, str(result), conversion_type)
+            self.history.add_entry(input_text, str(
+                conversion_result['result']), conv_type)
 
             # Обновление статуса
-            self.status_bar.config(text=f"Успешно: {conversion_type}")
+            self.status_bar.config(text=f"Успешно: {conv_type}")
 
         except Exception as e:
-            self.show_error(f"Ошибка преобразования: {str(e)}")
+            self.show_error(f"Неожиданная ошибка: {e}")
 
     def display_result(self, text: str):
         """Выводит результат в текстовое поле."""

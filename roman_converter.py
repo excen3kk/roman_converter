@@ -52,15 +52,27 @@ class NumberConverter:
 
     def auto_convert(self, input_str: str) -> dict:
         """Автоматически определяет тип и конвертирует."""
-        if input_str.isdigit():
+        try:
+            if input_str.isdigit():
+                # Проверяем что это действительно число
+                number = int(input_str)
+                if 1 <= number <= 3999:
+                    return {
+                        'type': 'decimal',
+                        'result': self.decimal_to_roman(number)
+                    }
+                else:
+                    raise ValueError(f"Число {number} вне диапазона 1-3999")
+            else:
+                # Для римских чисел
+                upper_input = input_str.upper()
+                return {
+                    'type': 'roman',
+                    'result': self.roman_to_decimal(upper_input)
+                }
+        except Exception as e:
+            # Возвращаем ошибку в структурированном виде
             return {
-                'type': 'decimal',
-                'result': self.decimal_to_roman(int(input_str))
-            }
-        else:
-            # Приводим к верхнему регистру для конвертации
-            upper_input = input_str.upper()
-            return {
-                'type': 'roman',
-                'result': self.roman_to_decimal(upper_input)
+                'type': 'error',
+                'result': str(e)
             }
